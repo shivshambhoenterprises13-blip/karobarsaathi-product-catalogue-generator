@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="KarobarSaathi Product Catalogue Generator — build a beautiful, printable product catalogue offline. No signup, no tracking.">
+<title>Product Catalogue Generator — KarobarSaathi</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">K</span>
+    <div>
+      <strong>KarobarSaathi</strong>
+      <span class="tagline">Product Catalogue Generator</span>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="btnImport" class="btn ghost" type="button">Import</button>
+    <button id="btnExport" class="btn ghost" type="button">Export</button>
+    <button id="btnClear" class="btn ghost danger" type="button">Clear</button>
+    <input type="file" id="fileImport" accept=".json,application/json" hidden>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Workspace">
+  <button class="tab active" data-tab="edit" role="tab" aria-selected="true" type="button">Edit Catalogue</button>
+  <button class="tab" data-tab="preview" role="tab" aria-selected="false" type="button">Preview &amp; Share</button>
+</nav>
+
+<main class="layout">
+  <!-- ============ EDIT PANEL ============ -->
+  <section id="panel-edit" class="panel active" role="tabpanel">
+
+    <details class="card" open>
+      <summary>Business details</summary>
+      <div class="field">
+        <label for="bizName">Business name</label>
+        <input id="bizName" type="text" placeholder="e.g. Sharma General Store">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="bizPhone">Phone / WhatsApp</label>
+          <input id="bizPhone" type="tel" placeholder="+91 98xxx xxxxx">
+        </div>
+        <div class="field">
+          <label for="bizEmail">Email</label>
+          <input id="bizEmail" type="email" placeholder="you@example.com">
+        </div>
+      </div>
+      <div class="field">
+        <label for="bizAddress">Address</label>
+        <input id="bizAddress" type="text" placeholder="Shop no., street, city">
+      </div>
+      <div class="field">
+        <label for="bizLogo">Business logo</label>
+        <input id="bizLogo" type="file" accept="image/*">
+        <div id="bizLogoPreview" class="img-preview"></div>
+      </div>
+    </details>
+
+    <details class="card" open>
+      <summary>Display &amp; pricing options</summary>
+      <div class="row2">
+        <div class="field">
+          <label for="optCurrency">Currency</label>
+          <select id="optCurrency">
+            <option value="INR">INR (₹)</option>
+            <option value="USD">USD ($)</option>
+            <option value="EUR">EUR (€)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="optLayout">Catalogue layout</label>
+          <select id="optLayout">
+            <option value="cards">Product cards</option>
+            <option value="grid">Compact grid</option>
+            <option value="list">List view</option>
+            <option value="print">Printable flyer</option>
+          </select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="optGst">Tax display</label>
+          <select id="optGst">
+            <option value="off">Prices only</option>
+            <option value="incl">Show "incl. GST"</option>
+            <option value="add">Add GST on top</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="optGstRate">GST rate (%)</label>
+          <input id="optGstRate" type="number" min="0" max="100" step="0.5" value="18">
+        </div>
+      </div>
+      <div class="field">
+        <label for="optAccent">Accent colour</label>
+        <div class="accent-row">
+          <input id="optAccent" type="color" value="#176B78">
+          <input id="optAccentHex" type="text" value="#176B78" maxlength="7" spellcheck="false">
+          <button id="btnAccentReset" class="btn tiny" type="button">Reset</button>
+        </div>
+      </div>
+      <label class="check"><input id="optShowSku" type="checkbox" checked> Show SKU on cards</label>
+      <label class="check"><input id="optShowSpecs" type="checkbox" checked> Show specifications</label>
+      <label class="check"><input id="optShowDesc" type="checkbox" checked> Show descriptions</label>
+    </details>
+
+    <details class="card" open>
+      <summary>Products <span id="prodCount" class="count">0</span></summary>
+      <div id="productList" class="prod-list"></div>
+      <button id="btnAddProduct" class="btn primary wide" type="button">+ Add product</button>
+    </details>
+
+    <details class="card" id="productFormCard" hidden>
+      <summary id="productFormTitle">Add product</summary>
+      <div class="field">
+        <label for="fName">Product name *</label>
+        <input id="fName" type="text" placeholder="e.g. Cotton Kurta — Navy Blue">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="fSku">SKU / code</label>
+          <input id="fSku" type="text" placeholder="e.g. KT-101">
+        </div>
+        <div class="field">
+          <label for="fCategory">Category</label>
+          <input id="fCategory" type="text" list="catList" placeholder="e.g. Apparel">
+          <datalist id="catList"></datalist>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="fPrice">Price</label>
+          <input id="fPrice" type="number" min="0" step="0.01" placeholder="0.00">
+        </div>
+        <div class="field">
+          <label for="fCompare">Compare-at price (optional)</label>
+          <input id="fCompare" type="number" min="0" step="0.01" placeholder="0.00">
+        </div>
+      </div>
+      <div class="field">
+        <label for="fDesc">Description</label>
+        <textarea id="fDesc" rows="3" placeholder="Short description shown on the card"></textarea>
+        <button id="btnSuggest" class="btn tiny" type="button">Suggest from my details</button>
+        <p class="hint">Suggestions are built only from the fields you entered — no invented specs or claims.</p>
+      </div>
+      <div class="field">
+        <label for="fSpecs">Specifications</label>
+        <div id="specRows"></div>
+        <button id="btnAddSpec" class="btn tiny" type="button">+ Add spec row</button>
+      </div>
+      <div class="field">
+        <label for="fImage">Product image</label>
+        <input id="fImage" type="file" accept="image/*">
+        <div id="fImagePreview" class="img-preview"></div>
+      </div>
+      <div class="form-actions">
+        <button id="btnSaveProduct" class="btn primary" type="button">Save product</button>
+        <button id="btnCancelProduct" class="btn ghost" type="button">Cancel</button>
+      </div>
+    </details>
+
+    <p class="save-status" id="saveStatus" role="status">Draft autosaves locally in this browser.</p>
+  </section>
+
+  <!-- ============ PREVIEW PANEL ============ -->
+  <section id="panel-preview" class="panel" role="tabpanel">
+    <div class="preview-toolbar">
+      <button id="btnPrint" class="btn primary" type="button">Print / Save as PDF</button>
+      <button id="btnWhatsapp" class="btn accent" type="button">Share on WhatsApp</button>
+      <button id="btnCopy" class="btn ghost" type="button">Copy text summary</button>
+    </div>
+    <div id="preview" class="preview" aria-live="polite"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <strong>KarobarSaathi</strong> — free catalogue tool · fully offline · no signup · no tracking
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
